@@ -553,6 +553,9 @@ public final class AndroidVoiceEngine implements VoiceEngine {
                 if (l != null) {
                     try {
                         l.onRemoteCount(seen.size());
+                        Set<String> participants = new HashSet<>(seen);
+                        participants.add(username);
+                        l.onParticipants(participants);
                     } catch (Throwable ignored) {
                         // callback listener tidak boleh mematikan thread
                     }

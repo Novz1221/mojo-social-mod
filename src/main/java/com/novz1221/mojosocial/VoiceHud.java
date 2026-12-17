@@ -30,6 +30,9 @@ public final class VoiceHud implements HudElement {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
         if (config == null || !config.hudEnabled || !VoiceState.active()) return;
+        // SocialScreen menggambar strip peserta sendiri; cegah HUD dobel
+        // dan cincin hijau ganda saat panel voice sedang terbuka.
+        if (SocialScreen.active() != null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 

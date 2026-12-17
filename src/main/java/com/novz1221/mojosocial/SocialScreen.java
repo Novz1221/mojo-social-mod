@@ -486,6 +486,15 @@ public class SocialScreen extends Screen {
             public void onRemoteCount(int count) {
                 game(() -> remoteCount = count);
             }
+
+            @Override
+            public void onParticipants(Set<String> names) {
+                game(() -> {
+                    participants.clear();
+                    if (names != null) participants.addAll(names);
+                    if (!me().isEmpty()) participants.add(me());
+                });
+            }
         };
     }
 

@@ -20,6 +20,10 @@ public interface VoiceEngine {
         void onSpeaking(Set<String> speakers);
 
         void onRemoteCount(int count);
+
+        /** Semua peserta aktif, termasuk yang sedang diam. */
+        default void onParticipants(Set<String> participants) {
+        }
     }
 
     /** Gabung ke room voice. Melempar Exception bila audio/socket tidak tersedia. */
