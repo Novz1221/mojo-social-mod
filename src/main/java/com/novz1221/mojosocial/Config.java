@@ -22,6 +22,7 @@ public final class Config {
     public int micSensitivity = 90;
     public int volume = 90;
     public boolean voiceEnabled = true;
+    public boolean hudEnabled = true;
 
     public Config() {
         // Gson memanggil konstruktor ini agar nilai bawaan tetap terpakai.

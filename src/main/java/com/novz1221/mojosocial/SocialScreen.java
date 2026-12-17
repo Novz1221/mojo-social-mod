@@ -251,9 +251,17 @@ public class SocialScreen extends Screen {
                         }
                     })));
         }));
+        buttons.add(new Hitbox(width - 250, CONTENT_TOP + 6, 84, 18,
+                config.hudEnabled ? "HUD: Nyala" : "HUD: Mati", () -> {
+            config.hudEnabled = !config.hudEnabled;
+            config.save();
+            status = config.hudEnabled ? "HUD avatar dinyalakan." : "HUD avatar dimatikan.";
+            rebuild();
+        }));
         buttons.add(new Hitbox(width - 160, height - 64, 70, 20, "Keluar", () -> {
             try {
                 voice.leave();
+                VoiceState.leave();
                 participants.clear();
                 speaking.clear();
                 remoteCount = 0;
@@ -266,6 +274,7 @@ public class SocialScreen extends Screen {
             try {
                 muted = !muted;
                 voice.setMuted(muted);
+                VoiceState.setMuted(muted);
                 status = muted ? "Mikrofon dimatikan." : "Mikrofon dinyalakan.";
             } catch (Throwable t) {
                 status = String.valueOf(t.getMessage());
@@ -393,6 +402,9 @@ public class SocialScreen extends Screen {
     private void joinRoom(String room) {
         try {
             voice.join(room, me(), voiceListener());
+            VoiceState.join(room);
+            muted = false;
+            VoiceState.setMuted(false);
             status = "Bergabung: " + room;
         } catch (Throwable t) {
             status = "Gagal join: " + (t.getMessage() == null ? t.toString() : t.getMessage());
@@ -421,6 +433,7 @@ public class SocialScreen extends Screen {
                         participants.addAll(speakers);
                     }
                     if (!me().isEmpty()) participants.add(me());
+                    VoiceState.update(me(), speakers, remoteCount);
                 });
             }
 

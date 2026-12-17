@@ -6,6 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
@@ -40,6 +41,8 @@ public final class SocialMod implements ClientModInitializer {
         OPEN_KEY = new KeyMapping("key.mojosocial.open", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_G, category, 1);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud/voice"), new VoiceHud(CONFIG));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (OPEN_KEY.consumeClick()) {
