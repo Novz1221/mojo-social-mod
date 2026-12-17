@@ -304,6 +304,15 @@ public class SocialScreen extends Screen {
             config.save();
             status = "URL database disimpan.";
         }));
+        addRenderableWidget(Button.builder(Component.literal("Daftar"), button -> auth(true))
+                .bounds(PAD + 8, CONTENT_TOP + 116, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Masuk"), button -> auth(false))
+                .bounds(PAD + 96, CONTENT_TOP + 116, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Simpan"), button -> {
+            config.dbUrl = dbUrlBox.getValue() == null ? "" : dbUrlBox.getValue().trim();
+            config.save();
+            status = "URL database disimpan.";
+        }).bounds(PAD + 184, CONTENT_TOP + 116, 80, 20).build());
     }
 
     private void auth(boolean register) {
