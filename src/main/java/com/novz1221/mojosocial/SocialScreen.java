@@ -129,6 +129,14 @@ public class SocialScreen extends Screen {
         return box != null && box.isFocused();
     }
 
+    /** Tambahkan hitbox lama dan widget asli agar mouse serta touch sama-sama bekerja. */
+    private void addButton(int x, int y, int w, int h, String label, Runnable action) {
+        buttons.add(new Hitbox(x, y, w, h, label, action));
+        addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
+                .bounds(x, y, w, h)
+                .build());
+    }
+
     /** Bangun ulang widget + hitbox; widget lama dibersihkan agar tidak menumpuk. */
     private void rebuild() {
         clearWidgets();
@@ -200,16 +208,16 @@ public class SocialScreen extends Screen {
         for (int i = 0; i < friends.size() && rowVisible(i); i++) {
             String friend = friends.get(i);
             int y = rowY(i);
-            buttons.add(new Hitbox(width - 150, y, 64, 18, "Hapus", () ->
+            addButton(width - 150, y, 64, 18, "Hapus", () ->
                     async(() -> api.delete("friends/" + SocialApi.key(self) + "/" + SocialApi.key(friend),
                             (json, err) -> game(() -> {
                                 status = err == null ? "Dihapus: " + friend : err;
                                 refresh();
-                            })))));
-            buttons.add(new Hitbox(width - 80, y, 64, 18, "Request", () ->
+                            }))));
+            addButton(width - 80, y, 64, 18, "Request", () ->
                     async(() -> api.put("requests/" + SocialApi.key(friend) + "/" + SocialApi.key(self),
                             Boolean.TRUE, (json, err) -> game(() ->
-                                    status = err == null ? "Request terkirim: " + friend : err)))));
+                                    status = err == null ? "Request terkirim: " + friend : err))));
         }
     }
 
@@ -218,7 +226,7 @@ public class SocialScreen extends Screen {
         for (int i = 0; i < requests.size() && rowVisible(i); i++) {
             String other = requests.get(i);
             int y = rowY(i);
-            buttons.add(new Hitbox(width - 90, y, 64, 18, "Terima", () ->
+            addButton(width - 90, y, 64, 18, "Terima", () ->
                     async(() -> {
                         api.put("friends/" + SocialApi.key(self) + "/" + SocialApi.key(other),
                                 Boolean.TRUE, null);
@@ -229,7 +237,7 @@ public class SocialScreen extends Screen {
                                     status = err == null ? "Teman ditambahkan: " + other : err;
                                     refresh();
                                 }));
-                    })));
+                    }));
         }
     }
 
@@ -237,11 +245,11 @@ public class SocialScreen extends Screen {
         for (int i = 0; i < rooms.size() && rowVisible(i); i++) {
             String room = rooms.get(i);
             int y = rowY(i);
-            buttons.add(new Hitbox(width - 90, y, 64, 18, "Join", () -> joinRoom(room)));
+            addButton(width - 90, y, 64, 18, "Join", () -> joinRoom(room));
         }
 
         roomBox = makeBox(PAD + 4, height - 64, 200, 20, "");
-        buttons.add(new Hitbox(PAD + 212, height - 64, 92, 20, "Buat Room", () -> {
+        addButton(PAD + 212, height - 64, 92, 20, "Buat Room", () -> {
             String name = roomBox.getValue() == null ? "" : roomBox.getValue().trim();
             if (name.isEmpty()) {
                 status = "Nama room kosong.";
@@ -255,15 +263,15 @@ public class SocialScreen extends Screen {
                             joinRoom(name);
                         }
                     })));
-        }));
-        buttons.add(new Hitbox(width - 250, CONTENT_TOP + 6, 84, 18,
+        });
+        addButton(width - 250, CONTENT_TOP + 6, 84, 18,
                 config.hudEnabled ? "HUD: Nyala" : "HUD: Mati", () -> {
             config.hudEnabled = !config.hudEnabled;
             config.save();
             status = config.hudEnabled ? "HUD avatar dinyalakan." : "HUD avatar dimatikan.";
             rebuild();
-        }));
-        buttons.add(new Hitbox(width - 160, height - 64, 70, 20, "Keluar", () -> {
+        });
+        addButton(width - 160, height - 64, 70, 20, "Keluar", () -> {
             try {
                 voice.leave();
                 VoiceState.leave();
@@ -274,8 +282,8 @@ public class SocialScreen extends Screen {
             } catch (Throwable t) {
                 status = String.valueOf(t.getMessage());
             }
-        }));
-        buttons.add(new Hitbox(width - 84, height - 64, 70, 20, muted ? "Unmute" : "Mute", () -> {
+        });
+        addButton(width - 84, height - 64, 70, 20, muted ? "Unmute" : "Mute", () -> {
             try {
                 muted = !muted;
                 voice.setMuted(muted);
@@ -284,7 +292,7 @@ public class SocialScreen extends Screen {
             } catch (Throwable t) {
                 status = String.valueOf(t.getMessage());
             }
-        }));
+        });
     }
 
     private void buildChat() {
@@ -297,22 +305,13 @@ public class SocialScreen extends Screen {
         passwordBox = makeBox(PAD + 90, CONTENT_TOP + 58, 230, 20, "");
         dbUrlBox = makeBox(PAD + 90, CONTENT_TOP + 86, 300, 20, config.dbUrl);
 
-        buttons.add(new Hitbox(PAD + 8, CONTENT_TOP + 116, 80, 20, "Daftar", () -> auth(true)));
-        buttons.add(new Hitbox(PAD + 96, CONTENT_TOP + 116, 80, 20, "Masuk", () -> auth(false)));
-        buttons.add(new Hitbox(PAD + 184, CONTENT_TOP + 116, 80, 20, "Simpan", () -> {
+        addButton(PAD + 8, CONTENT_TOP + 116, 80, 20, "Daftar", () -> auth(true));
+        addButton(PAD + 96, CONTENT_TOP + 116, 80, 20, "Masuk", () -> auth(false));
+        addButton(PAD + 184, CONTENT_TOP + 116, 80, 20, "Simpan", () -> {
             config.dbUrl = dbUrlBox.getValue() == null ? "" : dbUrlBox.getValue().trim();
             config.save();
             status = "URL database disimpan.";
-        }));
-        addRenderableWidget(Button.builder(Component.literal("Daftar"), button -> auth(true))
-                .bounds(PAD + 8, CONTENT_TOP + 116, 80, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Masuk"), button -> auth(false))
-                .bounds(PAD + 96, CONTENT_TOP + 116, 80, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Simpan"), button -> {
-            config.dbUrl = dbUrlBox.getValue() == null ? "" : dbUrlBox.getValue().trim();
-            config.save();
-            status = "URL database disimpan.";
-        }).bounds(PAD + 184, CONTENT_TOP + 116, 80, 20).build());
+        });
     }
 
     private void auth(boolean register) {
