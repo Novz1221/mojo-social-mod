@@ -497,7 +497,14 @@ public class SocialScreen extends Screen {
             status = "Isi username di tab Akun dulu.";
             return;
         }
-        Models.ChatMessage msg = new Models.ChatMessage(self, text);
+        // Gunakan timestamp dari Firebase, bukan jam HP, agar cocok dengan
+        // rule "ts == now" milik database MojoExtended.
+        JsonObject msg = new JsonObject();
+        msg.addProperty("u", self);
+        msg.addProperty("t", text);
+        JsonObject serverTimestamp = new JsonObject();
+        serverTimestamp.addProperty(".sv", "timestamp");
+        msg.add("ts", serverTimestamp);
         async(() -> api.put(messagePath() + "/" + System.currentTimeMillis(), msg, (json, err) ->
                 game(() -> {
                     if (err != null) status = err;
