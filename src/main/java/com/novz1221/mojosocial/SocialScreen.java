@@ -58,6 +58,7 @@ public class SocialScreen extends Screen {
     private EditBox passwordBox;
     private EditBox dbUrlBox;
     private EditBox roomBox;
+    private EditBox friendBox;
 
     private final List<Models.ChatMessage> messages = new ArrayList<>();
     private final List<String> friends = new ArrayList<>();
@@ -146,6 +147,7 @@ public class SocialScreen extends Screen {
         passwordBox = null;
         dbUrlBox = null;
         roomBox = null;
+        friendBox = null;
         tabBoxes.clear();
         buttons.clear();
 
@@ -237,6 +239,23 @@ public class SocialScreen extends Screen {
 
     private void buildFriends() {
         String self = me();
+        friendBox = makeBox(PAD + 4, height - 34, 180, 20, "");
+        addButton(PAD + 192, height - 34, 80, 20, "Tambah", () -> {
+            String friend = friendBox.getValue() == null ? "" : friendBox.getValue().trim();
+            if (!SocialApi.validName(friend)) {
+                status = "Username teman tidak valid.";
+                return;
+            }
+            if (SocialApi.key(friend).equals(SocialApi.key(self))) {
+                status = "Tidak bisa menambahkan diri sendiri.";
+                return;
+            }
+            async(() -> api.put("requests/" + SocialApi.key(friend) + "/" + SocialApi.key(self),
+                    self, (json, err) -> game(() -> {
+                        status = err == null ? "Request terkirim: " + friend : err;
+                        if (err == null) friendBox.setValue("");
+                    })));
+        });
         for (int i = 0; i < friends.size() && rowVisible(i); i++) {
             String friend = friends.get(i);
             int y = rowY(i);
@@ -604,6 +623,7 @@ public class SocialScreen extends Screen {
         switch (tab) {
             case 0 -> {
                 g.text(font, "Teman", PAD + 8, CONTENT_TOP + 8, ACCENT, false);
+                g.text(font, "Username:", PAD + 4, height - 48, TEXT, false);
                 if (friends.isEmpty()) {
                     g.text(font, "Belum ada teman.", PAD + 8, listTop() + 5, TEXT, false);
                 }

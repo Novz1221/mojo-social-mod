@@ -17,6 +17,7 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -525,6 +526,9 @@ public final class AndroidVoiceEngine implements VoiceEngine {
                         if (p == null || p.u == null || p.u.isEmpty() || p.u.equals(username)) {
                             continue;
                         }
+                        // Peserta tetap ditampilkan walau koneksi UDP langsung
+                        // gagal; ini membuat daftar VC tidak hanya berisi diri sendiri.
+                        seen.add(p.u);
                         if (p.host == null || p.host.isEmpty() || p.port <= 0 || p.port > 65535) {
                             continue;
                         }
@@ -536,7 +540,6 @@ public final class AndroidVoiceEngine implements VoiceEngine {
                         keyToName.put(k, p.u);
                         keyToName.put(selfKey, username);
                         decoders.computeIfAbsent(p.u, n -> newDecoder());
-                        seen.add(p.u);
                     } catch (Exception ignored) {
                         // entri rusak: lewati, jangan sampai crash
                     }
@@ -652,6 +655,18 @@ public final class AndroidVoiceEngine implements VoiceEngine {
 
     private static String loopbackHost() {
         try {
+            java.util.Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces != null && interfaces.hasMoreElements()) {
+                NetworkInterface ni = interfaces.nextElement();
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                java.util.Enumeration<InetAddress> addresses = ni.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    InetAddress address = addresses.nextElement();
+                    if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
+                        return address.getHostAddress();
+                    }
+                }
+            }
             String h = InetAddress.getLocalHost().getHostAddress();
             return (h == null || h.isEmpty()) ? "127.0.0.1" : h;
         } catch (Exception e) {
