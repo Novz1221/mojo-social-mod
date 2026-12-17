@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
+import net.fabricmc.fabric.impl.client.screen.ScreenExtensions;
 
 import com.novz1221.mojosocial.voice.AndroidVoiceEngine;
 import com.novz1221.mojosocial.voice.VoiceEngine;
@@ -71,10 +72,11 @@ public final class SocialMod implements ClientModInitializer {
                 }
             }
 
-            screen.addRenderableWidget(Button.builder(Component.translatable("menu.mojosocial.social"),
-                            button -> client.setScreen(new SocialScreen(API, CONFIG, VOICE)))
+            Button socialButton = Button.builder(Component.translatable("menu.mojosocial.social"),
+                            button -> client.gui.setScreen(new SocialScreen(API, CONFIG, VOICE)))
                     .bounds(centerX - 100, socialY, 200, 20)
-                    .build());
+                    .build();
+            ScreenExtensions.getExtensions(screen).fabric_getButtons().add(socialButton);
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
