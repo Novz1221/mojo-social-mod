@@ -474,7 +474,8 @@ public class SocialScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
         int mx = (int) e.x();
         int my = (int) e.y();
-        if (e.button() == 0) {
+        // Minecraft 26.3 membungkus nomor tombol di MouseButtonInfo.
+        if (e.button().button() == 0) {
             for (int i = 0; i < tabBoxes.size(); i++) {
                 if (tabBoxes.get(i).contains(mx, my)) {
                     switchTab(i);

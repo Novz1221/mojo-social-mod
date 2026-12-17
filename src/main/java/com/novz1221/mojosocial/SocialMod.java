@@ -7,8 +7,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 
 import com.novz1221.mojosocial.voice.AndroidVoiceEngine;
 import com.novz1221.mojosocial.voice.VoiceEngine;
@@ -43,6 +48,34 @@ public final class SocialMod implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud/voice"), new VoiceHud(CONFIG));
+
+        // Tambahkan Social ke menu utama, di bawah tombol Realms.
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!(screen instanceof TitleScreen)) return;
+
+            int socialY = scaledHeight / 4 + 48 + 72;
+            int centerX = scaledWidth / 2;
+            boolean alreadyAdded = screen.children().stream()
+                    .filter(child -> child instanceof AbstractWidget)
+                    .map(child -> ((AbstractWidget) child).getMessage().getString())
+                    .anyMatch("Social"::equals);
+            if (alreadyAdded) return;
+
+            // Geser Options/Quit ke bawah agar Social tidak menimpa tombol vanilla.
+            for (var child : screen.children()) {
+                if (child instanceof AbstractWidget widget
+                        && widget.getX() >= centerX - 110
+                        && widget.getX() <= centerX + 110
+                        && widget.getY() >= socialY) {
+                    widget.setY(widget.getY() + 24);
+                }
+            }
+
+            screen.addRenderableWidget(Button.builder(Component.translatable("menu.mojosocial.social"),
+                            button -> client.setScreen(new SocialScreen(API, CONFIG, VOICE)))
+                    .bounds(centerX - 100, socialY, 200, 20)
+                    .build());
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (OPEN_KEY.consumeClick()) {
