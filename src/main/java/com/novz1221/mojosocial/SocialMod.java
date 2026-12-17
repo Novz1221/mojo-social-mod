@@ -43,7 +43,7 @@ public final class SocialMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (OPEN_KEY.consumeClick()) {
-                client.setScreen(new SocialScreen(API, CONFIG, VOICE));
+                client.gui.setScreen(new SocialScreen(API, CONFIG, VOICE));
             }
             SocialScreen screen = SocialScreen.active();
             if (screen != null) {

@@ -13,6 +13,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import com.novz1221.mojosocial.voice.VoiceEngine;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -479,7 +481,7 @@ public class SocialScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent e) {
         if (e.isEscape()) {
-            minecraft.setScreen(null);
+            minecraft.gui.setScreen(null);
             return true;
         }
         if (tab == 2 && e.isConfirmation() && focused(chatBox)) {
