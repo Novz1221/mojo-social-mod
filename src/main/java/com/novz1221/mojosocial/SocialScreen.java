@@ -63,6 +63,7 @@ public class SocialScreen extends Screen {
     private final List<String> friends = new ArrayList<>();
     private final List<String> requests = new ArrayList<>();
     private final List<String> rooms = new ArrayList<>();
+    private String selectedChatFriend = "";
 
     private final Set<String> speaking = new HashSet<>();
     private final Set<String> participants = new LinkedHashSet<>();
@@ -203,21 +204,50 @@ public class SocialScreen extends Screen {
         return n == null ? "" : n;
     }
 
+    private static String chatRoom(String a, String b) {
+        String left = SocialApi.key(a);
+        String right = SocialApi.key(b);
+        return left.compareTo(right) <= 0 ? left + "__" + right : right + "__" + left;
+    }
+
+    private String messagePath() {
+        return "messages/" + (selectedChatFriend.isEmpty()
+                ? "umum" : chatRoom(me(), selectedChatFriend));
+    }
+
+    private void openPrivateChat(String friend) {
+        selectedChatFriend = friend == null ? "" : friend;
+        tab = 2;
+        rebuild();
+        refresh();
+    }
+
+    private void callFriend(String friend) {
+        String room = "call_" + chatRoom(me(), friend);
+        async(() -> api.put("rooms/" + SocialApi.key(room), Boolean.TRUE, (json, err) ->
+                game(() -> {
+                    if (err != null) {
+                        status = err;
+                    } else {
+                        status = "Memanggil " + friend + "...";
+                        joinRoom(room);
+                    }
+                })));
+    }
+
     private void buildFriends() {
         String self = me();
         for (int i = 0; i < friends.size() && rowVisible(i); i++) {
             String friend = friends.get(i);
             int y = rowY(i);
-            addButton(width - 150, y, 64, 18, "Hapus", () ->
+            addButton(width - 220, y, 64, 18, "Chat", () -> openPrivateChat(friend));
+            addButton(width - 150, y, 64, 18, "Panggil", () -> callFriend(friend));
+            addButton(width - 80, y, 64, 18, "Hapus", () ->
                     async(() -> api.delete("friends/" + SocialApi.key(self) + "/" + SocialApi.key(friend),
                             (json, err) -> game(() -> {
                                 status = err == null ? "Dihapus: " + friend : err;
                                 refresh();
                             }))));
-            addButton(width - 80, y, 64, 18, "Request", () ->
-                    async(() -> api.put("requests/" + SocialApi.key(friend) + "/" + SocialApi.key(self),
-                            Boolean.TRUE, (json, err) -> game(() ->
-                                    status = err == null ? "Request terkirim: " + friend : err))));
         }
     }
 
@@ -298,6 +328,8 @@ public class SocialScreen extends Screen {
     private void buildChat() {
         chatBox = makeBox(PAD + 4, height - 34, width - 2 * PAD - 8, 20, "");
         chatBox.setFocused(true);
+        addButton(width - 92, CONTENT_TOP + 6, 80, 18, "Publik",
+                () -> openPrivateChat(""));
     }
 
     private void buildAccount() {
@@ -371,7 +403,7 @@ public class SocialScreen extends Screen {
             })));
             case 2 -> {
                 if (self.isEmpty()) return;
-                async(() -> api.get("messages/umum", (json, err) -> game(() -> {
+                async(() -> api.get(messagePath(), (json, err) -> game(() -> {
                     messages.clear();
                     if (json instanceof JsonObject o) {
                         for (String k : Models.keys(o)) {
@@ -466,7 +498,7 @@ public class SocialScreen extends Screen {
             return;
         }
         Models.ChatMessage msg = new Models.ChatMessage(self, text);
-        async(() -> api.put("messages/umum/" + System.currentTimeMillis(), msg, (json, err) ->
+        async(() -> api.put(messagePath() + "/" + System.currentTimeMillis(), msg, (json, err) ->
                 game(() -> {
                     if (err != null) status = err;
                     else {
@@ -586,7 +618,8 @@ public class SocialScreen extends Screen {
                 drawButtons(g, mouseX, mouseY);
             }
             case 2 -> {
-                g.text(font, "Chat - umum", PAD + 8, CONTENT_TOP + 8, ACCENT, false);
+                String target = selectedChatFriend.isEmpty() ? "umum" : selectedChatFriend;
+                g.text(font, "Chat - " + target, PAD + 8, CONTENT_TOP + 8, ACCENT, false);
                 int y = listTop();
                 for (Models.ChatMessage m : messages) {
                     if (y + 14 >= height - 44) break;
