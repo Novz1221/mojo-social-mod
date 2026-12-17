@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -143,6 +144,10 @@ public class SocialScreen extends Screen {
         for (int i = 0; i < TABS.length; i++) {
             final int idx = i;
             tabBoxes.add(new Hitbox(i * tw, TAB_Y, tw - 2, TAB_H, TABS[i], () -> switchTab(idx)));
+            // Gunakan widget asli agar klik mouse/touch Android diproses Screen.
+            addRenderableWidget(Button.builder(Component.literal(TABS[i]), button -> switchTab(idx))
+                    .bounds(i * tw, TAB_Y, tw - 2, TAB_H)
+                    .build());
         }
         switch (tab) {
             case 0 -> buildFriends();
